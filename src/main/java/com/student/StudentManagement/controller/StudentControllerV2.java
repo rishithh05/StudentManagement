@@ -1,6 +1,5 @@
 package com.student.StudentManagement.controller;
 
-
 import com.student.StudentManagement.dto.Request.StudentRequest2;
 import com.student.StudentManagement.dto.Response.StudentResponseV2;
 import com.student.StudentManagement.service.StudentService;
@@ -20,7 +19,7 @@ public class StudentControllerV2 {
     }
 
     @GetMapping("/{id}")
-    public StudentResponseV2 getById(@PathVariable Long id) {
+    public StudentResponseV2 getStudent(@PathVariable Long id){
         return service.getStudentV2(id);
     }
 }
