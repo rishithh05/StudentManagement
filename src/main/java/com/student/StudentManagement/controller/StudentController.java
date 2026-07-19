@@ -1,57 +1,27 @@
 package com.student.StudentManagement.controller;
 
-
-
-import com.student.StudentManagement.dto.Response.ApiResponse;
+import com.student.StudentManagement.entity.Student;
 import com.student.StudentManagement.service.StudentService;
-import com.student.StudentManagement.dto.Request.StudentRequest;
-import com.student.StudentManagement.dto.Response.StudentResponse;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.MessageSource;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Locale;
 
 @RestController
 @RequestMapping("/students")
 @RequiredArgsConstructor
 public class StudentController {
-    private final MessageSource messageSource;
-    private final StudentService service;
 
-    @PostMapping("/createStudent")
-    public ApiResponse saveStudent(
-            @RequestBody @Valid StudentRequest request,
-            Locale locale){
+    private final StudentService studentService;
 
-        StudentResponse response = service.save(request);
 
-        String message =
-                messageSource.getMessage(
-                        "student.saved",
-                        null,
-                        locale
-                );
-
-        return ApiResponse.builder()
-                .message(message)
-                .data(response)
-                .build();
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Student saveStudent(@RequestBody Student student) {
+        return studentService.save(student);
     }
 
-    @GetMapping(
-            value = "/getAll",
-            produces = {
-                    MediaType.APPLICATION_JSON_VALUE,
-                    MediaType.APPLICATION_XML_VALUE
-            }
-    )
-    public List<StudentResponse> getAll() {
-        return service.getAll();
-    }
+
     @GetMapping(
             value = "/{id}",
             produces = {
@@ -59,9 +29,25 @@ public class StudentController {
                     MediaType.APPLICATION_XML_VALUE
             }
     )
-    public StudentResponse getById(@PathVariable Long id) {
-        return service.getById(id);
+    public Student getStudent(@PathVariable Long id) {
+        return studentService.getStudent(id);
     }
 
-
+    // Get All Students
+    @GetMapping(
+            produces = {
+                    MediaType.APPLICATION_JSON_VALUE,
+                    MediaType.APPLICATION_XML_VALUE
+            }
+    )
+    public List<Student> getAllStudents() {
+        return studentService.getAllStudents();
+    }
+    @GetMapping(
+            value = "/csv",
+            produces = "text/csv"
+    )
+    public String getStudentsCsv() {
+        return studentService.getStudentsAsCsv();
+    }
 }

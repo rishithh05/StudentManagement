@@ -16,12 +16,6 @@ public class Student {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private String name;
-
-    private String course;
-
-    private Integer age;
-
-    private String email;
-}
+        private String name;
+        private String email;
+    }
