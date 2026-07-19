@@ -1,15 +1,29 @@
 package com.student.StudentManagement.service;
+
 import com.student.StudentManagement.entity.Student;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class StudentService {
 
-    public Student getStudent() {
-        return new Student(
-                1L,
-                "Rishi",
-                "rishi@gmail.com"
-        );
+    private final List<Student> students = new ArrayList<>();
+
+    public Student createStudent(Student student) {
+        students.add(student);
+        return student;
+    }
+
+    public Student getStudent(Long id) {
+        return students.stream()
+                .filter(student -> student.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+    }
+
+    public List<Student> getAllStudents() {
+        return students;
     }
 }
