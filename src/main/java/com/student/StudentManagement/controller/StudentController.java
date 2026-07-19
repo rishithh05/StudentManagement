@@ -1,67 +1,71 @@
 package com.student.StudentManagement.controller;
 
 
-
-import com.student.StudentManagement.dto.Response.ApiResponse;
+import com.student.StudentManagement.entity.Student;
 import com.student.StudentManagement.service.StudentService;
-import com.student.StudentManagement.dto.Request.StudentRequest;
-import com.student.StudentManagement.dto.Response.StudentResponse;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.MessageSource;
-import org.springframework.http.MediaType;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Locale;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 
 @RestController
 @RequestMapping("/students")
 @RequiredArgsConstructor
 public class StudentController {
-    private final MessageSource messageSource;
-    private final StudentService service;
 
+    private final StudentService studentService;
+
+    // Create Student
     @PostMapping("/createStudent")
-    public ApiResponse saveStudent(
-            @RequestBody @Valid StudentRequest request,
-            Locale locale){
+    public EntityModel<Student> createStudent(@RequestBody Student student) {
 
-        StudentResponse response = service.save(request);
+        Student savedStudent = studentService.createStudent(student);
 
-        String message =
-                messageSource.getMessage(
-                        "student.saved",
-                        null,
-                        locale
-                );
+        return EntityModel.of(
+                savedStudent,
+                linkTo(methodOn(StudentController.class)
+                        .getStudent(savedStudent.getId()))
+                        .withSelfRel(),
 
-        return ApiResponse.builder()
-                .message(message)
-                .data(response)
-                .build();
+                linkTo(methodOn(StudentController.class)
+                        .getAllStudents())
+                        .withRel("all-students")
+        );
     }
 
-    @GetMapping(
-            value = "/getAll",
-            produces = {
-                    MediaType.APPLICATION_JSON_VALUE,
-                    MediaType.APPLICATION_XML_VALUE
-            }
-    )
-    public List<StudentResponse> getAll() {
-        return service.getAll();
-    }
-    @GetMapping(
-            value = "/{id}",
-            produces = {
-                    MediaType.APPLICATION_JSON_VALUE,
-                    MediaType.APPLICATION_XML_VALUE
-            }
-    )
-    public StudentResponse getById(@PathVariable Long id) {
-        return service.getById(id);
+    // Get Student By Id
+    @GetMapping("/{id}")
+    public EntityModel<Student> getStudent(@PathVariable Long id) {
+
+        Student student = studentService.getStudent(id);
+
+        return EntityModel.of(
+                student,
+                linkTo(methodOn(StudentController.class)
+                        .getStudent(id))
+                        .withSelfRel(),
+
+                linkTo(methodOn(StudentController.class)
+                        .getAllStudents())
+                        .withRel("all-students")
+        );
     }
 
+    // Get All Students
+    @GetMapping("/getAllStudents")
+    public CollectionModel<Student> getAllStudents() {
 
+        List<Student> students = studentService.getAllStudents();
+
+        return CollectionModel.of(
+                students,
+                linkTo(methodOn(StudentController.class)
+                        .getAllStudents())
+                        .withSelfRel()
+        );
+    }
 }
